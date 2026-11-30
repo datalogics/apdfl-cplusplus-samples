@@ -444,7 +444,7 @@ ECHO =====================================
 GOTO End
 
 :Usage
-ECHO You must have Visual Studio 2017 installed to use this executable.
+ECHO You must have Visual Studio installed to use this executable.
 GOTO End
 
 :MustIncludeFiles
