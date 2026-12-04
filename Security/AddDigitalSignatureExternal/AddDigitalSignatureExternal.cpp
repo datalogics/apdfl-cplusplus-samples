@@ -126,7 +126,8 @@ int main(int argc, char **argv) {
     if (lib.isValid() == false) {
         errCode = lib.getInitError();
         std::cout << "Initialization failed with code " << errCode << std::endl;
-        return errCode;
+        // An APDFL error code's low byte is often 0, so it can't be the exit status.
+        return 1;
     }
 
     std::string const csInputFileName(argc > 1 ? argv[1] : INPUT_LOC DEF_INPUT);
@@ -236,5 +237,6 @@ int main(int argc, char **argv) {
         lib.displayError(errCode);
     END_HANDLER
 
-    return errCode;
+    // As above, the error code can't be the exit status.
+    return errCode == 0 ? 0 : 1;
 };
