@@ -129,8 +129,6 @@ config:
           - msvc-x64-194-cppstd-17
         settings_host:
           - adobe_pdf_library/*:compiler.runtime=static
-        settings_build:
-          - innoextract/*:compiler.cppstd=14
         build:
         - missing
       LicenseManaged:
@@ -148,7 +146,6 @@ config:
         settings_host:
           - adobe_pdf_library/*:compiler.runtime=static
         settings_build:
-          - innoextract/*:compiler.cppstd=14
           - msys2/*:arch=x86_64
       LicenseManaged32:
         include: Release32
