@@ -70,10 +70,10 @@ static bool readFile(std::string const &path, std::vector<ASUns8> &contents) {
 //
 // It must not throw a C++ exception or raise an APDFL error, and must not use the document being
 // signed or call any PDSignDoc function.
-static ACCB1 ASInt32 ACCB2 HsmSign(void *clientData, PDSignDocExternalSigScheme scheme,
-                                   DigestCategory digest, const ASUns8 *digestBytes, ASSize_t digestSize,
-                                   const ASUns8 *signedAttrs, ASSize_t signedAttrsSize, ASUns8 *signature,
-                                   ASSize_t signatureCapacity, ASSize_t *signatureSize) {
+static ACCB1 ASInt32 ACCB2 HsmSign(PDSignDocExternalSigScheme scheme, DigestCategory digest,
+                                   const ASUns8 *digestBytes, ASSize_t digestSize, const ASUns8 *signedAttrs,
+                                   ASSize_t signedAttrsSize, ASUns8 *signature, ASSize_t signatureCapacity,
+                                   ASSize_t *signatureSize, void *clientData) {
     (void)signedAttrs;
     (void)signedAttrsSize;
 
@@ -189,7 +189,9 @@ int main(int argc, char **argv) {
         // signer certificate's issuer:
         //     PDSignDocAddExternalSignerChainCert(signParams, issuer.data(), issuer.size());
 
-        // The signing operation, instead of a private key. APDFL passes &keyService back to it.
+        // Sign with the signing operation instead of a private key or PFX credentials. APDFL
+        // passes &keyService back to it.
+        PDSignDocSetCredentialDataFormat(signParams, ExternalSigner);
         PDSignDocSetExternalSigner(signParams, HsmSign, &keyService);
 
         // The timestamp server, if one was given
