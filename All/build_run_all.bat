@@ -106,15 +106,16 @@ IF NOT "x%WIN_ARCH:ARM=%"=="x%WIN_ARCH%" (
   IF EXIST "All_Datalogics_32Bit.sln" (
     REM Do a 32-bit build
     SET ALL_DL_SLN=All_Datalogics_32Bit.sln
+    SET ALL_DL_FE_SLN=All_DatalogicsFE_32Bit.sln
     SET ARCH=Win32
     SET VS_ARCH=x86
   ) ELSE (
     REM Do a 64-bit build
     SET ALL_DL_SLN=All_Datalogics_64Bit.sln
+    SET ALL_DL_FE_SLN=All_DatalogicsFE_64Bit.sln
     SET ARCH=x64
   )
 )
-SET ALL_DL_FE_SLN=All_DatalogicsFE_64Bit.sln
 
 REM ************* Initialize variables which track our progress ******************
 REM *** The number of samples that failed to build.
@@ -443,7 +444,7 @@ ECHO =====================================
 GOTO End
 
 :Usage
-ECHO You must have Visual Studio 2017 installed to use this executable.
+ECHO You must have Visual Studio installed to use this executable.
 GOTO End
 
 :MustIncludeFiles
