@@ -20,9 +20,6 @@ class Pdfl18installerConan(ConanFile):
         'license_managed': False
     }
 
-    def config_options(self):
-        self.options['adobe_pdf_library'].license_managed = self.options.license_managed
-
     def _webtopdf_supported(self):
         # WebToPDF is published for Windows (x86_64 + ARM64), Linux
         # (x86_64 + ARM), and macOS ARM.  Gating the dependency (and
@@ -73,6 +70,11 @@ class Pdfl18installerConan(ConanFile):
 
     def requirements(self):
         self.requires(self._requirements['adobe_pdf_library'])
+        if self.options.license_managed:
+            # adobe_pdf_library holds only the standard binaries. apdfl-lm
+            # holds the License Managed ones, and it rejects a platform
+            # without them.
+            self.requires(self._requirements['apdfl-lm'])
         if self._ocr_supported():
             self.requires(self._requirements['apdfl-ocrengine'])
         self.requires(self._requirements['apdfl-resources'])
@@ -120,6 +122,20 @@ class Pdfl18installerConan(ConanFile):
         tessdata_path = os.path.join(apdfl_pkg.cpp_info.bindir, "tessdata4")
         if os.path.isdir(tessdata_path):
             copy(self, "*", src=tessdata_path, dst=os.path.join(destination, "tessdata4"), keep_path=True)
+
+    def copy_license_managed(self, destination):
+        # apdfl-lm holds only the License Managed binaries, in folders with
+        # the names of the adobe_pdf_library folders. Call this after
+        # copy_apdfl, so that they replace the standard ones.
+        # overwrite_equal: replace a standard file even when its size and time
+        # are the same.
+        lm_folder = self.dependencies['apdfl-lm'].package_folder
+        copied = []
+        for folder in ('bin', 'lib', 'Frameworks', 'formsextbin', 'formsextlib'):
+            copied += copy(self, "*", src=os.path.join(lm_folder, folder), dst=destination,
+                           excludes="*.pdb", overwrite_equal=True)
+        if not copied:
+            raise ConanException(f'apdfl-lm package at {lm_folder} has no License Managed binaries')
 
     def copy_ocrengine(self, destination):
         # APDFL 21.0.0+p1d moved the OCREngine plug-in, the dltesseract5
@@ -230,6 +246,8 @@ class Pdfl18installerConan(ConanFile):
         copy(self, '*', src=sample_input_src, dst='Resources/Sample_Input')
 
         self.copy_apdfl(destination='CPlusPlus/Binaries')
+        if self.options.license_managed:
+            self.copy_license_managed(destination='CPlusPlus/Binaries')
         self.copy_ocr(destination='CPlusPlus/Binaries')
         if self._ocr_supported():
             self.copy_ocrengine(destination='CPlusPlus/Binaries')
